@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاهد 4U</title>
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="شاهد 4U - تطبيق ويب احترافي للمشاهدة والغرف والمزامنة." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="splashScreen" class="screen-layer">
+    <div class="splash-box glass">
+      <div class="splash-reel">
+        <div class="splash-core">4U</div>
+      </div>
+      <h1 class="splash-title">شاهد 4U</h1>
+      <p class="splash-sub">واجهة تطبيق ويب احترافية بصفحات مستقلة، أقسام حديثة، غرف مشاهدة، ومزامنة للمضيف.</p>
+      <div class="splash-progress"><span id="splashBar"></span></div>
+      <div class="splash-status" id="splashStatus">جارٍ التهيئة...</div>
+    </div>
+  </div>
+
+  <div id="fatalScreen" class="fatal-screen">
+    <div class="fatal-box glass">
+      <span class="badge"><i class="fa-solid fa-triangle-exclamation"></i> تشخيص الأعطال</span>
+      <h2>تم منع ظهور شاشة بيضاء</h2>
+      <p class="sub">حدث خطأ فعلي أثناء التشغيل، وتم عرضه هنا مباشرة ليسهل عليك إصلاحه.</p>
+      <pre id="fatalText"></pre>
+      <div class="row">
+        <button class="btn primary" id="fatalReloadBtn"><i class="fa-solid fa-rotate-right"></i> إعادة التحميل</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-layout">
+      <div class="auth-showcase glass">
+        <div class="auth-copy">
+          <div>
+            <span class="badge"><i class="fa-solid fa-layer-group"></i> تجربة تطبيق كاملة</span>
+            <h1>شاهد 4U بتصميم قريب من تطبيقات أندرويد</h1>
+            <p>
+              شاشة بداية، تسجيل عبر البريد الإلكتروني فقط، أقسام أفلام ومسلسلات ورائج،
+              صفحة يوتيوب مستقلة، تفاصيل، مشاهدة، ملف شخصي، وقوائم خاصة بكل مستخدم.
+            </p>
+          </div>
+
+          <div class="auth-features">
+            <div class="auth-feature">
+              <h3><i class="fa-solid fa-film"></i> الرئيسية</h3>
+              <p>سلايدر احترافي وأقسام مرتبة شبيهة بواجهات التطبيقات.</p>
+            </div>
+            <div class="auth-feature">
+              <h3><i class="fa-brands fa-youtube"></i> قسم يوتيوب</h3>
+              <p>عند الدخول له يتم جلب الفيديوهات تلقائيًا، ويمكنك إنشاء غرفة مباشرة لأي فيديو.</p>
+            </div>
+            <div class="auth-feature">
+              <h3><i class="fa-solid fa-users-viewfinder"></i> الغرف</h3>
+              <p>اختر فيديو، أنشئ غرفة، احصل على الكود، وأرسل الرابط أو الكود لصديقك للانضمام.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card glass">
+        <div class="auth-head">
+          <h2 id="authTitle">تسجيل الدخول</h2>
+          <p id="authSub">ادخل إلى تطبيق شاهد 4U عبر البريد الإلكتروني وكلمة المرور.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginModeBtn"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+          <button class="auth-tab" id="registerModeBtn"><i class="fa-solid fa-user-plus"></i> إنشاء حساب</button>
+        </div>
+
+        <div class="stack">
+          <input id="authName" class="input" placeholder="الاسم الظاهر" hidden />
+          <input id="authEmail" class="input" type="email" placeholder="البريد الإلكتروني" />
+          <input id="authPassword" class="input" type="password" placeholder="كلمة المرور" />
+          <button class="btn primary" id="authSubmitBtn"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</button>
+        </div>
+
+        <div class="notice small-text">
+          هذا الإصدار يستخدم البريد الإلكتروني فقط. تم إلغاء تسجيل الدخول عبر Google كما طلبت.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell">
+    <header class="appbar">
+      <div class="container appbar-inner">
+        <div class="brand">
+          <div class="brand-mark"><i class="fa-solid fa-clapperboard"></i></div>
+          <div>
+            <h1>شاهد 4U</h1>
+            <p>تطبيق ويب احترافي للمشاهدة والغرف</p>
+          </div>
+        </div>
+
+        <nav class="desktop-nav">
+          <button class="nav-btn active" data-view="homeView"><i class="fa-solid fa-house"></i> الرئيسية</button>
+          <button class="nav-btn" data-view="youtubeView"><i class="fa-brands fa-youtube"></i> يوتيوب</button>
+          <button class="nav-btn" data-view="watchView"><i class="fa-solid fa-circle-play"></i> المشاهدة</button>
+          <button class="nav-btn" data-view="profileView"><i class="fa-solid fa-user"></i> الملف</button>
+        </nav>
+
+        <div id="headerUserArea"></div>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view active">
+        <div class="section">
+          <div class="container">
+            <div class="hero-wrap glass">
+              <div class="hero-slides" id="heroSlides"></div>
+              <div class="hero-dots" id="heroDots"></div>
+            </div>
+
+            <div class="stats">
+              <div class="stat glass">
+                <strong id="statMovies">0</strong>
+                <span>قسم الأفلام</span>
+              </div>
+              <div class="stat glass">
+                <strong id="statSeries">0</strong>
+                <span>قسم المسلسلات</span>
+              </div>
+              <div class="stat glass">
+                <strong id="statPopular">0</strong>
+                <span>الأكثر مشاهدة</span>
+              </div>
+              <div class="stat glass">
+                <strong id="statRooms">0</strong>
+                <span>الغرف النشطة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section compact-top">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2 class="title"><i class="fa-solid fa-film"></i> قسم الأفلام</h2>
+                <p class="sub">عرض أفقي سريع شبيه بتطبيقات الهاتف.</p>
+              </div>
+              <div class="row">
+                <button class="btn icon-only" data-scroll-target="moviesRow" data-scroll-dir="-1"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="btn icon-only" data-scroll-target="moviesRow" data-scroll-dir="1"><i class="fa-solid fa-chevron-left"></i></button>
+              </div>
+            </div>
+            <div class="row-track" id="moviesRow"></div>
+          </div>
+        </div>
+
+        <div class="section compact-top">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2 class="title"><i class="fa-solid fa-tv"></i> قسم المسلسلات</h2>
+                <p class="sub">واجهة بطاقات أنيقة مع تفاصيل ومشاهدة.</p>
+              </div>
+              <div class="row">
+                <button class="btn icon-only" data-scroll-target="seriesRow" data-scroll-dir="-1"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="btn icon-only" data-scroll-target="seriesRow" data-scroll-dir="1"><i class="fa-solid fa-chevron-left"></i></button>
+              </div>
+            </div>
+            <div class="row-track" id="seriesRow"></div>
+          </div>
+        </div>
+
+        <div class="section compact-top">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2 class="title"><i class="fa-solid fa-fire-flame-curved"></i> الأكثر مشاهدة</h2>
+                <p class="sub">عناصر مناسبة للسلايدر والواجهة الرئيسية.</p>
+              </div>
+              <div class="row">
+                <button class="btn icon-only" data-scroll-target="popularRow" data-scroll-dir="-1"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="btn icon-only" data-scroll-target="popularRow" data-scroll-dir="1"><i class="fa-solid fa-chevron-left"></i></button>
+              </div>
+            </div>
+            <div class="row-track" id="popularRow"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="youtubeView" class="view">
+        <div class="section">
+          <div class="container">
+            <div class="panel glass youtube-top">
+              <div class="section-head">
+                <div>
+                  <h2 class="title"><i class="fa-brands fa-youtube"></i> قسم يوتيوب</h2>
+                  <p class="sub">عند فتح هذا القسم يتم جلب فيديوهات مباشرة، ويمكنك إنشاء غرفة لأي فيديو فورًا.</p>
+                </div>
+                <div class="badge"><i class="fa-solid fa-bolt"></i> إنشاء غرفة بضغطة واحدة</div>
+              </div>
+
+              <div class="youtube-search-grid">
+                <input id="youtubeSearchInput" class="input" placeholder="ابحث في يوتيوب عن فيلم أو مسلسل أو قناة رسمية..." />
+                <select id="youtubeOrderSelect" class="select">
+                  <option value="viewCount">الأكثر مشاهدة</option>
+                  <option value="relevance">الأكثر صلة</option>
+                  <option value="date">الأحدث</option>
+                </select>
+                <button class="btn primary" id="youtubeSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> بحث</button>
+              </div>
+
+              <div class="quick-tags">
+                <button class="quick-tag" data-youtube-query="official trailer"><i class="fa-solid fa-fire"></i> رائج</button>
+                <button class="quick-tag" data-youtube-query="official movie trailer"><i class="fa-solid fa-film"></i> أفلام</button>
+                <button class="quick-tag" data-youtube-query="official series trailer"><i class="fa-solid fa-tv"></i> مسلسلات</button>
+                <button class="quick-tag" data-youtube-query="arabic official trailer"><i class="fa-solid fa-globe"></i> عربي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section compact-top">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2 class="title"><i class="fa-solid fa-photo-film"></i> فيديوهات يوتيوب</h2>
+                <p class="sub">الزر الرئيسي لكل بطاقة ينشئ غرفة فورًا أو يحدّث فيديو الغرفة الحالية إن كنت المضيف.</p>
+              </div>
+            </div>
+            <div class="grid-cards" id="youtubeGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="detailsView" class="view">
+        <div class="section">
+          <div class="container" id="detailsContainer"></div>
+        </div>
+      </section>
+
+      <section id="watchView" class="view">
+        <div class="section">
+          <div class="container watch-layout">
+            <div class="player-box glass">
+              <div class="player-top">
+                <div>
+                  <h2 class="title" id="watchTitle">منطقة المشاهدة</h2>
+                  <p class="sub" id="watchDesc">اختر عنصرًا من الأقسام أو من قسم يوتيوب.</p>
+                </div>
+                <div class="row">
+                  <button class="btn ghost" id="copyWatchLinkBtn"><i class="fa-solid fa-link"></i> نسخ الرابط</button>
+                  <button class="btn secondary" id="sendToRoomBtn"><i class="fa-solid fa-paper-plane"></i> إرسال للغرفة</button>
+                </div>
+              </div>
+
+              <div class="player-wrap">
+                <div id="youtubePlayer"></div>
+                <div class="player-placeholder" id="playerPlaceholder">
+                  <div>
+                    <div class="placeholder-icon"><i class="fa-solid fa-circle-play"></i></div>
+                    <h3>لا يوجد فيديو محدد</h3>
+                    <p class="muted">اختر عنصرًا من الصفحة الرئيسية أو قسم يوتيوب.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="player-controls">
+                <button class="btn primary host-sensitive" id="playBtn"><i class="fa-solid fa-play"></i> تشغيل</button>
+                <button class="btn ghost host-sensitive" id="pauseBtn"><i class="fa-solid fa-pause"></i> إيقاف</button>
+                <button class="btn ghost host-sensitive" id="rewindBtn"><i class="fa-solid fa-backward-step"></i> رجوع 10ث</button>
+                <button class="btn ghost host-sensitive" id="forwardBtn"><i class="fa-solid fa-forward-step"></i> تقديم 10ث</button>
+                <button class="btn ghost host-sensitive" id="syncBtn"><i class="fa-solid fa-arrows-rotate"></i> مزامنة</button>
+              </div>
+
+              <div class="section compact-top">
+                <div class="mini-status glass panel">
+                  <div class="row">
+                    <span class="badge" id="watchMeta"><i class="fa-brands fa-youtube"></i> YouTube الرسمي</span>
+                    <span class="badge" id="watchRoleBadge"><i class="fa-solid fa-user"></i> مشاهدة فردية</span>
+                  </div>
+                  <p class="sub" id="watchRoleNote">في الوضع الفردي يمكنك التحكم بحرية كاملة.</p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-col">
+              <div class="panel glass stack">
+                <div>
+                  <h3 class="title room-title"><i class="fa-solid fa-users-viewfinder"></i> غرفة المشاهدة</h3>
+                  <p class="sub">أنشئ غرفة، انسخ الكود أو الرابط، ثم اطلب من صديقك التسجيل والانضمام.</p>
+                </div>
+
+                <input id="roomCodeInput" class="input" placeholder="رمز الغرفة مثل ABC123" />
+                <input id="roomNameInput" class="input" placeholder="اسم الغرفة مثل: سهرة الفيلم" />
+
+                <div class="row">
+                  <button class="btn secondary" id="createRoomBtn"><i class="fa-solid fa-plus"></i> إنشاء</button>
+                  <button class="btn ghost" id="joinRoomBtn"><i class="fa-solid fa-right-to-bracket"></i> انضمام</button>
+                  <button class="btn danger" id="leaveRoomBtn"><i class="fa-solid fa-right-from-bracket"></i> مغادرة</button>
+                </div>
+
+                <div class="panel nested-panel">
+                  <div class="muted">كود الغرفة الحالي</div>
+                  <div class="room-code" id="activeRoomCode">—</div>
+                  <div class="row room-copy-actions">
+                    <button class="btn ghost" id="copyRoomCodeBtn"><i class="fa-solid fa-copy"></i> نسخ الكود</button>
+                    <button class="btn ghost" id="copyRoomLinkBtn"><i class="fa-solid fa-link"></i> نسخ الرابط</button>
+                  </div>
+                </div>
+
+                <div class="mini-status">
+                  <div id="roomStateText">لا توجد غرفة نشطة حاليًا.</div>
+                </div>
+              </div>
+
+              <div class="panel glass">
+                <div class="section-head small-head">
+                  <div>
+                    <h3 class="title room-title"><i class="fa-solid fa-user-group"></i> الأعضاء</h3>
+                    <p class="sub">المضيف يظهر بعلامة مميزة.</p>
+                  </div>
+                </div>
+                <div class="members" id="membersList"></div>
+              </div>
+
+              <div class="panel glass">
+                <div class="section-head small-head">
+                  <div>
+                    <h3 class="title room-title"><i class="fa-solid fa-comments"></i> الدردشة</h3>
+                    <p class="sub">رسائل فورية داخل الغرفة.</p>
+                  </div>
+                </div>
+                <div class="chat-list" id="chatList"></div>
+                <div class="row chat-row">
+                  <input id="chatInput" class="input" placeholder="اكتب رسالتك..." />
+                  <button class="btn primary" id="sendChatBtn"><i class="fa-solid fa-paper-plane"></i> إرسال</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="profileView" class="view">
+        <div class="section">
+          <div class="container">
+            <div class="profile-head glass">
+              <div class="profile-avatar" id="profileAvatar">4</div>
+              <div>
+                <h2 class="profile-name" id="profileName">مستخدم</h2>
+                <p class="sub" id="profileEmail">—</p>
+              </div>
+              <div class="row">
+                <button class="btn ghost" id="logoutBtnProfile"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+              </div>
+            </div>
+
+            <div class="profile-stats">
+              <div class="profile-stat glass">
+                <strong id="favCount">0</strong>
+                <span>المفضلة</span>
+              </div>
+              <div class="profile-stat glass">
+                <strong id="laterCount">0</strong>
+                <span>متابعة لاحقًا</span>
+              </div>
+              <div class="profile-stat glass">
+                <strong id="roomsCreatedCount">0</strong>
+                <span>الغرف المنشأة</span>
+              </div>
+            </div>
+
+            <div class="profile-grid">
+              <div class="panel glass stack">
+                <div class="section-head no-bottom-gap">
+                  <div>
+                    <h3 class="title room-title"><i class="fa-solid fa-user-pen"></i> إعدادات الحساب</h3>
+                    <p class="sub">تعديل الاسم الظاهر داخل التطبيق.</p>
+                  </div>
+                </div>
+                <input id="profileDisplayNameInput" class="input" placeholder="الاسم الظاهر" />
+                <button class="btn success" id="saveProfileBtn"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات</button>
+              </div>
+
+              <div class="panel glass">
+                <div class="section-head">
+                  <div>
+                    <h3 class="title room-title"><i class="fa-solid fa-heart"></i> المفضلة</h3>
+                    <p class="sub">كل ما قمت بحفظه في المفضلة.</p>
+                  </div>
+                </div>
+                <div id="favoritesGrid" class="grid-cards"></div>
+              </div>
+            </div>
+
+            <div class="panel glass profile-later-panel">
+              <div class="section-head">
+                <div>
+                  <h3 class="title room-title"><i class="fa-solid fa-clock"></i> متابعة لاحقًا</h3>
+                  <p class="sub">قائمة منفصلة عن المفضلة للعودة إليها لاحقًا.</p>
+                </div>
+              </div>
+              <div id="watchLaterGrid" class="grid-cards"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-box glass">
+        <div>© <span id="yearNow"></span> شاهد 4U</div>
+        <div>نسخة مقسمة إلى ملفات جاهزة للرفع والاستعمال</div>
+      </div>
+    </footer>
+
+    <nav class="bottom-nav glass">
+      <button class="bottom-item active" data-view="homeView">
+        <i class="fa-solid fa-house"></i>
+        <span>الرئيسية</span>
+      </button>
+      <button class="bottom-item" data-view="youtubeView">
+        <i class="fa-brands fa-youtube"></i>
+        <span>يوتيوب</span>
+      </button>
+      <button class="bottom-item" data-view="watchView">
+        <i class="fa-solid fa-circle-play"></i>
+        <span>المشاهدة</span>
+      </button>
+      <button class="bottom-item" data-view="profileView">
+        <i class="fa-solid fa-user"></i>
+        <span>الملف</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+</body>
+</html>
